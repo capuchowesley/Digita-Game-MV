@@ -1,11 +1,11 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DigitaHinos Game — Gerador de vídeos</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120c08">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DH Game">
 <style>
-body{margin:0;background:#120c08;color:#f6ecd2;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+body{margin:0;background:#0b1020;color:#f6ecd2;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(560px,100%)}
 select,input,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #6b4a2b;background:#2a1a0e;color:#f6ecd2}
 button{background:#b4531f;border:0;font-weight:700}button:disabled{opacity:.5}
@@ -16,7 +16,7 @@ button{background:#b4531f;border:0;font-weight:700}button:disabled{opacity:.5}
 </style></head><body>
 <div class="row"><button id="lib" type="button">📖 Biblioteca de hinos</button><label>Hino nº <input id="num" type="number" min="1" max="480"></label></div>
 <div id="libm" hidden><div class="row"><input id="libq" type="search" placeholder="Número ou título…" autocomplete="off"><button id="libx" type="button">Fechar</button></div><ul id="libl"></ul></div>
-<div class="row"><select id="inst"><option value="trombone">Trombone (jogo)</option></select>
+<div class="row"><select id="inst"><option value="trombone">Trombone (jogo)</option><option value="trompete">Trompete (jogo)</option><option value="tuba">Tuba (jogo)</option><option value="tubafloreado">Tuba floreado (jogo)</option><option value="violino">Violino (jogo)</option></select>
 <select id="voice"><option value="0">Soprano</option><option value="1">Contralto</option><option value="2">Tenor</option><option value="3">Baixo</option></select>
 <select id="spd"><option value="100">Velocidade 100%</option><option value="90">90%</option><option value="80">80%</option><option value="70">70%</option><option value="60">60%</option></select></div>
 <div class="row"><button id="prev" disabled>▶ Prévia</button><button id="pause" disabled>⏸ Pausar</button><button id="stop" disabled>⏹ Parar</button><button id="rec" disabled>🎬 Gravar vídeo</button></div>
@@ -66,7 +66,14 @@ function fixMp4(u8,sec){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLen
  return u8}
 
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),K=2,SF='700 {s}px Montserrat,"Segoe UI",Arial,sans-serif',sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const INSTS={trombone:{nome:'Trombone',badge:'Trombone',eng:'engines/trombone/index.html',lib:'engines/trombone/hinos/index.json'}};
+const V4=[['Soprano',0],['Contralto',1],['Tenor',2],['Baixo',3]],V2=[['Soprano',0],['Baixo',3]];
+const INSTS={
+ trombone:{nome:'Trombone',badge:'Trombone',eng:'engines/trombone/index.html',lib:'hinos/index.json',ap:'pistos',voices:V4},
+ trompete:{nome:'Trompete',badge:'Trompete',eng:'engines/trompete/index.html',lib:'hinos/index.json',ap:'pistos',voices:V4},
+ tuba:{nome:'Tuba',badge:'Tuba',eng:'engines/tuba/index.html',lib:'hinos/index.json',ap:'pistos',voices:V4},
+ tubafloreado:{nome:'Tuba Floreado',badge:'Tuba floreado',eng:'engines/tubafloreado/index.html',lib:'engines/tubafloreado/hinos/index.json',ap:'pistos',voices:V2},
+ violino:{nome:'Violino',badge:'Violino',eng:'engines/violino/index.html',lib:'hinos/index.json',ap:'violino',voices:V4}};
+function fillVoices(){const I=INSTS[$('inst').value],sel=$('voice'),old=sel.value;sel.innerHTML='';I.voices.forEach(([l,v])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o)});if([...sel.options].some(o=>o.value===old))sel.value=old}
 let win=null,fr=null,curI=null,S=null,LIB=null,RUN=0,PU=0;
 async function boot(inst){const I=INSTS[inst];curI=I;if(!fr||fr.dataset.k!==I.eng){if(fr)fr.remove();
  fr=document.createElement('iframe');fr.dataset.k=I.eng;fr.style.cssText='position:fixed;left:0;top:0;width:540px;height:960px;border:0;opacity:0;pointer-events:none;z-index:-1';
@@ -74,13 +81,19 @@ async function boot(inst){const I=INSTS[inst];curI=I;if(!fr||fr.dataset.k!==I.en
  try{Object.defineProperty(win,'devicePixelRatio',{value:K,configurable:true})}catch(e){}await sleep(900)}
  try{win.eval('PRO.ok=true')}catch(e){}}
 /* ---- toque automático: só durante a gravação/prévia deste app; o jogo original não muda ---- */
-const AUTOPILOT=`(function(){clearInterval(window.__ap);window.__ap=setInterval(function(){try{
- if(!window.__apOn||!G||G.state!=='play'||!G.chart)return;var t=tNow(),ch=G.chart;
- if(CUR&&CUR.mode==='facil'){for(var i=0;i<ch.length;i++){var q=ch[i];if(q.t-.03>t)break;if(q.st===0&&t<q.t+.2){ctlDown(1);ctlUp(1);break}}return}
+const AP={
+ pistos:`(function(){clearInterval(window.__ap);window.__ap=setInterval(function(){try{
+ if(!window.__apOn||!G||G.state!=='play'||!G.chart)return;var t=tNow(),ch=G.chart,nv=G.nv||3;
  var n=null;for(var i=0;i<ch.length;i++){if(ch[i].t-.045<=t)n=ch[i];else break}
  var m=(n&&t<n.t+n.d+.12)?n.mask:0,cur=G.held;if(m===cur)return;
- for(var b=0;b<3;b++){var bit=1<<b;if((m&bit)&&!(cur&bit))ctlDown(b+1);else if(!(m&bit)&&(cur&bit))ctlUp(b+1)}
- }catch(e){}},8);window.__apOn=true})()`;
+ for(var b=0;b<nv;b++){var bit=1<<b;if((m&bit)&&!(cur&bit))ctlDown(b+1);else if(!(m&bit)&&(cur&bit))ctlUp(b+1)}
+ }catch(e){}},8);window.__apOn=true})()`,
+ violino:`(function(){clearInterval(window.__ap);window.__ap=setInterval(function(){try{
+ if(!window.__apOn||!G||G.state!=='play'||!G.chart)return;var t=tNow(),ch=G.chart,n=null;
+ for(var i=0;i<ch.length;i++){if(ch[i].t-.045<=t)n=ch[i];else break}
+ if(!n||t>=n.t+n.d+.12||n.off===0){G.touch=null;return}
+ var g=FBG();G.touch={s:n.s,x:g.xs(n.s),y:g.yo(n.off),off:n.off};
+ }catch(e){}},8);window.__apOn=true})()`};
 /* ---- quadro 1080x1920 montado a partir do jogo ---- */
 function txt(el,al){if(!el||!el.textContent.trim())return;const r=el.getBoundingClientRect();if(r.width<2)return;const cs=win.getComputedStyle(el);if(cs.visibility==='hidden')return;
  c.save();c.font=cs.fontWeight+' '+parseFloat(cs.fontSize)*K+'px '+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline='middle';c.textAlign=al||'left';
@@ -93,7 +106,7 @@ function piston(r,down){const cx=(r.left+r.width/2)*K,cy=(r.top+r.height/2)*K,R=
  c.fillStyle=g;c.beginPath();c.arc(cx,cy,R2,0,7);c.fill();if(down){c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.arc(cx,cy,R*.86,0,7);c.fill()}c.restore()}
 function motor(){const d=win.document,sg=d.getElementById('sGame');let bg=win.getComputedStyle(sg).backgroundColor;if(!bg||/rgba\(0, 0, 0, 0\)|transparent/.test(bg))bg=win.getComputedStyle(d.body).backgroundColor;
  c.fillStyle=bg||'#0b1020';c.fillRect(0,0,1080,1920);
- ['cStaff','cHw'].forEach(id=>{const cn=d.getElementById(id);if(!cn||!cn.width)return;const r=cn.getBoundingClientRect();if(r.width>8)c.drawImage(cn,r.left*K,r.top*K,r.width*K,r.height*K)});
+ ['cStaff','cHw','cFb'].forEach(id=>{const cn=d.getElementById(id);if(!cn||!cn.width)return;const r=cn.getBoundingClientRect();if(r.width>8)c.drawImage(cn,r.left*K,r.top*K,r.width*K,r.height*K)});
  const pg=d.getElementById('gProg');if(pg){const p=pg.parentElement.getBoundingClientRect(),r=pg.getBoundingClientRect();c.fillStyle='rgba(255,255,255,.12)';c.fillRect(p.left*K,p.top*K,p.width*K,p.height*K);c.fillStyle=win.getComputedStyle(pg).backgroundColor;c.fillRect(r.left*K,r.top*K,r.width*K,r.height*K)}
  txt(d.getElementById('gTitle'),'left');txt(d.getElementById('gSub'),'left');txt(d.getElementById('gScore'),'right');txt(d.getElementById('gAcc'),'right');
  d.querySelectorAll('.pv').forEach(p=>piston(p.getBoundingClientRect(),p.classList.contains('down')));d.querySelectorAll('.vcol b').forEach(b=>txt(b,'center'));
@@ -117,7 +130,7 @@ async function go(gravar){const inst=$('inst').value,n=+$('num').value||0;if(!n)
   const vi=+$('voice').value,sp=+$('spd').value;win.eval('PRO.ok=true;S.voice='+vi+';S.speed='+sp+';S.mode="normal";S.vibrate=false;S.subdiv=false');
   await win.eval('openReady('+JSON.stringify(h)+')');
   for(let i=0;i<150&&!win.eval("document.getElementById('mReady').classList.contains('on')");i++)await sleep(100);if(my!==RUN)return;
-  win.eval('closeModals()');win.eval(AUTOPILOT);
+  win.eval('closeModals()');win.eval(AP[INSTS[inst].ap]);
   if(gravar){const dest=win.Tone.getContext().rawContext.createMediaStreamDestination();win.Tone.connect(win.Tone.getDestination(),dest);
    const ms=cv.captureStream(CFG.fps);dest.stream.getAudioTracks().forEach(k=>ms.addTrack(k));const mime=pickMime();
    rec=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:9e6,audioBitsPerSecond:160000}:undefined);rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.start(1000);tRec=performance.now()}
@@ -139,7 +152,8 @@ $('prev').onclick=()=>go(false);
 $('rec').onclick=()=>{if(!window.MediaRecorder||!cv.captureStream)return alert('Use o Chrome ou o Safari atualizado.');go(true)};
 $('stop').onclick=()=>parar();
 $('pause').onclick=()=>{if(!S||S.rec)return;if(!PU){PU=1e15;win.eval('pauseGame()');$('pause').textContent='▶ Continuar'}else{PU=performance.now()+2500;win.eval('resumeGame()');$('pause').textContent='⏸ Pausar'}};
-$('inst').onchange=$('voice').onchange=$('spd').onchange=()=>{if(S)parar('Parado. Troque o que quiser e toque ou grave de novo.')};
+$('inst').onchange=()=>{LIB=null;fillVoices();if(S)parar('Parado. Troque o que quiser e toque ou grave de novo.')};
+$('voice').onchange=$('spd').onchange=()=>{if(S)parar('Parado. Troque o que quiser e toque ou grave de novo.')};
 $('num').oninput=()=>{$('prev').disabled=$('rec').disabled=!(+$('num').value>0)};
 /* biblioteca */
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -157,5 +171,5 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.s
 $('off').onclick=async()=>{if(!('serviceWorker' in navigator)||!/^https?:/.test(location.protocol)){$('info').textContent='O modo offline só funciona no site publicado (GitHub Pages).';return}
  const reg=await navigator.serviceWorker.ready;$('info').textContent='Guardando para usar offline…';reg.active.postMessage({type:'cache-all'})};
 new FontFace('Montserrat','url(montserrat-700.woff2)',{weight:'700'}).load().then(f=>document.fonts.add(f)).catch(()=>{});
-frame();
+fillVoices();frame();
 </script></body></html>

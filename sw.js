@@ -3,7 +3,7 @@
 const VERSION = 'v1';
 const CORE = 'dhg-core-' + VERSION, RUN = 'dhg-run-' + VERSION;
 const CORE_FILES = ['./', 'index.html', 'montserrat-700.woff2', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'engines/trombone/hinos/index.json'];
+  'icon-192.png', 'icon-512.png', 'hinos/index.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CORE).then(c => c.addAll(CORE_FILES)).then(() => self.skipWaiting()));
