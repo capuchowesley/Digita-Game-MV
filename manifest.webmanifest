@@ -1,0 +1,16 @@
+{
+  "name": "DigitaHinos Game — Gerador de vídeos",
+  "short_name": "DH Game",
+  "description": "Gera vídeos 9:16 do jogo dos hinos, com toque automático.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120c08",
+  "theme_color": "#120c08",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
