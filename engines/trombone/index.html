@@ -581,7 +581,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=back);
 let HINOS=null;
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const REC=()=>store.get('dhtb_rec',{});
-async function loadList(){ if(HINOS) return; try{HINOS=await (await fetch('hinos/index.json')).json();}catch(e){HINOS=null;} }
+async function loadList(){ if(HINOS) return; try{HINOS=await (await fetch('../../hinos/index.json')).json();}catch(e){HINOS=null;} }
 function bestStars(n){const r=REC();let b=0;for(const k in r){if(k.startsWith(n+':'))b=Math.max(b,r[k].stars||0);}return b;}
 async function renderHinos(){
     await loadList();
@@ -603,7 +603,7 @@ $('q').addEventListener('input',renderHinos);
 const SCORES=new Map();
 async function loadScore(h){
     if(SCORES.has(h.f)) return SCORES.get(h.f);
-    const r=await fetch('hinos/'+h.f); if(!r.ok) throw new Error('arquivo não encontrado');
+    const r=await fetch('../../hinos/'+h.f); if(!r.ok) throw new Error('arquivo não encontrado');
     const sc=parseMusicXML(await readScoreXmlText(await r.arrayBuffer()));
     SCORES.set(h.f,sc); return sc;
 }
